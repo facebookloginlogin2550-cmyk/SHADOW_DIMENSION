@@ -1,0 +1,36 @@
+
+name: Build Shadow Dimension
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SHADOW_DIMENSION_Forge.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip SHADOW_DIMENSION_Forge.zip
+          chmod +x SHADOW_DIMENSION/gradlew
+
+      - name: Compile
+        working-directory: SHADOW_DIMENSION
+        run: ./gradlew build --no-daemon
+
+      - name: Save JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHADOW_DIMENSION-JAR
+          path: SHADOW_DIMENSION/build/libs/*.jar
+          if-no-files-found: error
